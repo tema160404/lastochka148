@@ -34,9 +34,9 @@ jobs:
         run: |
           mkdir -p build/Payload
           cp -R build/App.xcarchive/Products/Applications/App.app build/Payload/
-          cd build && zip -qry Lastochka-unsigned.ipa Payload
+          cd build && zip -qry WihhGram-unsigned.ipa Payload
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Lastochka-ipa
-          path: build/Lastochka-unsigned.ipa
+          name: WihhGram-ipa
+          path: build/WihhGram-unsigned.ipa
