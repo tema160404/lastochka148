@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varm Russia — форум сообщества</title>
+<meta name="description" content="Форум игрового сообщества Varm Russia: обсуждения, гайды, заявки и новости.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar__row">
+    <a class="brand" href="#/">
+      <span class="brand__logo" aria-hidden="true">VR</span>
+      <span class="brand__name">Varm<span class="brand__accent">Russia</span></span>
+    </a>
+    <form class="search" id="searchForm" role="search">
+      <input id="searchInput" type="search" placeholder="Поиск по форуму…" autocomplete="off">
+    </form>
+    <nav class="topnav">
+      <a href="#/">Разделы</a>
+      <a href="#/rules">Правила</a>
+      <span id="authSlot" class="authslot"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="view"><!-- рендерится из app.js --></main>
+
+<footer class="footer">
+  <div class="wrap footer__row">
+    <span>© <span id="year"></span> Varm Russia — независимый фан-проект. Не связан с другими игровыми сообществами.</span>
+    <span class="footer__muted">Демо-форум. Данные хранятся локально в браузере.</span>
+  </div>
+</footer>
+
+<!-- Модалка авторизации -->
+<div class="modal" id="authModal" hidden>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="modal__x" id="authClose" aria-label="Закрыть">×</button>
+    <h2 id="authTitle">Вход</h2>
+    <div class="tabs">
+      <button class="tab is-active" data-mode="login">Вход</button>
+      <button class="tab" data-mode="register">Регистрация</button>
+    </div>
+    <form id="authForm" class="authform">
+      <label>Никнейм<input id="authName" required minlength="2" maxlength="24" autocomplete="username"></label>
+      <label class="authform__pass">Пароль<input id="authPass" type="password" required minlength="4" autocomplete="current-password"></label>
+      <p class="authform__note">Это демо-форум: аккаунты и пароли хранятся только в вашем браузере (localStorage) и никуда не отправляются.</p>
+      <button class="btn btn--primary" type="submit" id="authSubmit">Войти</button>
+    </form>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
