@@ -1,0 +1,42 @@
+name: Сборка iOS (.ipa)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Зависимости
+        run: npm ci
+
+      - name: Синхронизация iOS-проекта (pod install)
+        run: npx cap sync ios
+
+      - name: Сборка без подписи
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace \
+            -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath build/App.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            archive
+
+      - name: Упаковка в .ipa
+        run: |
+          mkdir -p build/Payload
+          cp -R build/App.xcarchive/Products/Applications/App.app build/Payload/
+          cd build && zip -qry Lastochka-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lastochka-ipa
+          path: build/Lastochka-unsigned.ipa
