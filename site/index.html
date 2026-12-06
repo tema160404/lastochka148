@@ -48,6 +48,7 @@
       <label>Никнейм<input id="authName" required minlength="2" maxlength="24" autocomplete="username"></label>
       <label class="authform__pass">Пароль<input id="authPass" type="password" required minlength="4" autocomplete="current-password"></label>
       <p class="authform__note">Это демо-форум: аккаунты и пароли хранятся только в вашем браузере (localStorage) и никуда не отправляются.</p>
+      <p class="authform__err" id="authErr" hidden></p>
       <button class="btn btn--primary" type="submit" id="authSubmit">Войти</button>
     </form>
   </div>

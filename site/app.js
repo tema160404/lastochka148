@@ -109,20 +109,35 @@
       '<div class="threads">' + rows + '</div>';
 
     var nb = document.getElementById("newThreadBtn");
-    if (nb) nb.addEventListener("click", function () { openNewThread(bid); });
+    if (nb) nb.addEventListener("click", function () { showNewThreadForm(bid); });
   }
 
-  function openNewThread(bid) {
-    var title = prompt("Заголовок новой темы:");
-    if (!title) return;
-    var text = prompt("Первое сообщение:");
-    if (!text) return;
-    var u = getUser();
-    var t = { id: "u" + Date.now(), title: title, author: u.name, role: "Игрок",
-      posts: [{ author: u.name, role: "Игрок", text: text, ts: "только что" }] };
-    (DATA.threads[bid] = DATA.threads[bid] || []).unshift(t);
-    saveData(DATA);
-    location.hash = "#/t/" + bid + "/" + t.id;
+  function showNewThreadForm(bid) {
+    if (document.getElementById("ntForm")) return;
+    var host = document.querySelector(".threads");
+    if (!host) return;
+    var box = document.createElement("div");
+    box.className = "reply ntform";
+    box.id = "ntForm";
+    box.innerHTML =
+      '<input id="ntTitle" placeholder="Заголовок темы" maxlength="120">' +
+      '<textarea id="ntText" placeholder="Первое сообщение…"></textarea>' +
+      '<div class="reply__row"><span>Новая тема</span>' +
+      '<span class="btnrow"><button class="btn" id="ntCancel">Отмена</button>' +
+      '<button class="btn btn--primary" id="ntCreate">Создать</button></span></div>';
+    host.parentNode.insertBefore(box, host);
+    document.getElementById("ntCancel").addEventListener("click", function () { box.remove(); });
+    document.getElementById("ntCreate").addEventListener("click", function () {
+      var title = document.getElementById("ntTitle").value.trim();
+      var text = document.getElementById("ntText").value.trim();
+      if (title.length < 3 || text.length < 2) return;
+      var u = getUser();
+      var t = { id: "u" + Date.now(), title: title, author: u.name, role: "Игрок",
+        posts: [{ author: u.name, role: "Игрок", text: text, ts: "только что" }] };
+      (DATA.threads[bid] = DATA.threads[bid] || []).unshift(t);
+      saveData(DATA);
+      location.hash = "#/t/" + bid + "/" + t.id;
+    });
   }
 
   function renderThread(bid, tid) {
@@ -187,7 +202,7 @@
   // --- авторизация (демо) --------------------------------------------------
   var modal = document.getElementById("authModal");
   var authMode = "login";
-  function openAuth() { modal.hidden = false; }
+  function openAuth() { var el = document.getElementById("authErr"); if (el) { el.hidden = true; el.textContent = ""; } modal.hidden = false; }
   function closeAuth() { modal.hidden = true; }
   document.getElementById("authClose").addEventListener("click", closeAuth);
   modal.addEventListener("click", function (e) { if (e.target === modal) closeAuth(); });
@@ -202,20 +217,27 @@
     });
   });
 
+  function showAuthErr(msg) {
+    var el = document.getElementById("authErr");
+    el.textContent = msg; el.hidden = false;
+  }
+  function clearAuthErr() { var el = document.getElementById("authErr"); el.hidden = true; el.textContent = ""; }
+
   document.getElementById("authForm").addEventListener("submit", function (e) {
     e.preventDefault();
+    clearAuthErr();
     var name = document.getElementById("authName").value.trim();
     var pass = document.getElementById("authPass").value;
-    if (name.length < 2 || pass.length < 4) return;
+    if (name.length < 2 || pass.length < 4) { showAuthErr("Ник — от 2 символов, пароль — от 4."); return; }
     // ДЕМО: учётки хранятся только локально в браузере; сервера/передачи нет.
     var accounts = {};
     try { accounts = JSON.parse(localStorage.getItem("vr_accounts_v1") || "{}"); } catch (e2) {}
     if (authMode === "register") {
-      if (accounts[name]) { alert("Такой ник уже занят в этом браузере."); return; }
+      if (accounts[name]) { showAuthErr("Такой ник уже занят в этом браузере."); return; }
       accounts[name] = { pass: pass };
       localStorage.setItem("vr_accounts_v1", JSON.stringify(accounts));
     } else {
-      if (!accounts[name] || accounts[name].pass !== pass) { alert("Неверный ник или пароль (демо-аккаунт в этом браузере)."); return; }
+      if (!accounts[name] || accounts[name].pass !== pass) { showAuthErr("Неверный ник или пароль (демо-аккаунт в этом браузере)."); return; }
     }
     setUser({ name: name });
     document.getElementById("authForm").reset();
